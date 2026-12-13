@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "MiniBigLauncher"
-include ':app'
+rootProject.name = "AetherLauncher"
+include(":app")

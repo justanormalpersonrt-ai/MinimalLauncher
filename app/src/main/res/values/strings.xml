@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Aether Launcher</string>
+    <string name="accessibility_service_description">Allows Aether Launcher to lock the screen or open system panels via customizable home screen gestures without root access.</string>
+</resources>
