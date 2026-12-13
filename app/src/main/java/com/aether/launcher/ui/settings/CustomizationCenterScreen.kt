@@ -340,13 +340,17 @@ fun CustomizationCenterScreen(
                             Text("Columns: ${state.gridConfig.columns}  |  Rows: ${state.gridConfig.rows}")
                             Slider(
                                 value = state.gridConfig.columns.toFloat(),
-                                onValueChange = { v -> onUpdateState { it.copy(gridConfig = it.gridConfig.copy(columns = v.toInt().coerceIn(3, 7))) } },
+                                onValueChange = { v ->
+                                    onUpdateState { it.copy(gridConfig = it.gridConfig.copy(columns = v.toInt().coerceIn(3, 7))) }
+                                },
                                 valueRange = 3f..7f,
                                 steps = 3
                             )
                             Slider(
                                 value = state.gridConfig.rows.toFloat(),
-                                onValueChange = { v -> onUpdateState { it.copy(gridConfig = it.copy(rows = v.toInt().coerceIn(3, 8))) } },
+                                onValueChange = { v ->
+                                    onUpdateState { it.copy(gridConfig = it.gridConfig.copy(rows = v.toInt().coerceIn(3, 8))) }
+                                },
                                 valueRange = 3f..8f,
                                 steps = 4
                             )
@@ -358,7 +362,9 @@ fun CustomizationCenterScreen(
                             SwitchRow(
                                 title = "Free Positioning Mode",
                                 checked = state.gridConfig.freePositioning,
-                                onCheckedChange = { b -> onUpdateState { it.copy(gridConfig = it.gridConfig.copy(freePositioning = b)) } }
+                                onCheckedChange = { b ->
+                                    onUpdateState { it.copy(gridConfig = it.gridConfig.copy(freePositioning = b)) }
+                                }
                             )
                         }
                     }
@@ -464,11 +470,13 @@ fun CustomizationCenterScreen(
                                     onUpdateState { it.copy(wallpaperBlurConfig = it.wallpaperBlurConfig.copy(dynamicColorsEnabled = b)) }
                                 }
                             )
-                            Text("Surface Blur Radius: ${state.wallpaperBlurConfig.blurRadiusPx.toInt()} px")
+                            Text("Surface Blur Radius: ${state.wallpaperBlurConfig.surfaceBlurRadiusPx.toInt()} px")
                             Slider(
-                                value = state.wallpaperBlurConfig.blurRadiusPx,
+                                value = state.wallpaperBlurConfig.surfaceBlurRadiusPx,
                                 onValueChange = { v ->
-                                    onUpdateState { it.copy(wallpaperBlurConfig = it.wallpaperBlurConfig.copy(blurRadiusPx = v)) }
+                                    onUpdateState {
+                                        it.copy(wallpaperBlurConfig = it.wallpaperBlurConfig.copy(surfaceBlurRadiusPx = v))
+                                    }
                                 },
                                 valueRange = 0f..64f
                             )

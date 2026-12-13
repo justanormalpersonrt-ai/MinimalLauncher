@@ -24,7 +24,7 @@ object StylePresets {
                 wallpaperBlurConfig = current.wallpaperBlurConfig.copy(
                     accentColorHex = 0xFF60A5FA,
                     surfaceTransparency = 0.72f,
-                    blurRadiusPx = 22f
+                    surfaceBlurRadiusPx = 22f
                 ),
                 animationConfig = defaultAnimationPresets()[0]
             )
@@ -77,7 +77,7 @@ object StylePresets {
                 wallpaperBlurConfig = current.wallpaperBlurConfig.copy(
                     accentColorHex = 0xFF38BDF8,
                     surfaceTransparency = 0.64f,
-                    blurRadiusPx = 28f
+                    surfaceBlurRadiusPx = 28f
                 ),
                 animationConfig = defaultAnimationPresets()[1]
             )
@@ -102,7 +102,7 @@ object StylePresets {
                 wallpaperBlurConfig = current.wallpaperBlurConfig.copy(
                     accentColorHex = 0xFFA78BFA,
                     surfaceTransparency = 0.66f,
-                    blurRadiusPx = 24f
+                    surfaceBlurRadiusPx = 24f
                 ),
                 animationConfig = defaultAnimationPresets()[0].copy(
                     presetName = "Origin Elastic",
@@ -131,7 +131,7 @@ object StylePresets {
                 wallpaperBlurConfig = current.wallpaperBlurConfig.copy(
                     accentColorHex = 0xFF34D399,
                     surfaceTransparency = 0.70f,
-                    blurRadiusPx = 20f
+                    surfaceBlurRadiusPx = 20f
                 ),
                 animationConfig = defaultAnimationPresets()[1].copy(presetName = "ColorOS Silk")
             )
@@ -176,7 +176,7 @@ object StylePresets {
                     showLabels = false
                 ),
                 wallpaperBlurConfig = current.wallpaperBlurConfig.copy(
-                    blurRadiusPx = 6f,
+                    surfaceBlurRadiusPx = 6f,
                     surfaceTransparency = 0.85f
                 ),
                 performanceConfig = current.performanceConfig.copy(

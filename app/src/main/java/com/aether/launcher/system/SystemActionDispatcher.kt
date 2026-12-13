@@ -20,7 +20,7 @@ class SystemActionDispatcher(private val context: Context) {
 
     fun openQuickSettings() {
         try {
-            val intent = Intent(Settings.ACTION_QUICK_SETTINGS_SETTINGS).apply {
+            val intent = Intent(Settings.ACTION_SETTINGS).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(intent)
