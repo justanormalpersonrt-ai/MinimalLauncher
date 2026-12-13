@@ -49,16 +49,17 @@ private fun AetherRootApp(viewModel: LauncherViewModel) {
     val settingsOpen by viewModel.settingsOpen.collectAsState()
 
     val wallpaperBitmap: Bitmap? = remember(state.wallpaperBlurConfig.customWallpaperUri) {
-        viewModel.repository.getSystemWallpaperBitmap()
+        viewModel.repository.getSystemWallpaperBitmap()?.takeIf { !it.isRecycled }
     }
 
     val iconPx = remember(state.iconConfig.iconSizeDp, state.performanceConfig.batteryFriendlyMode) {
-        val base = (state.iconConfig.iconSizeDp * context.resources.displayMetrics.density).toInt()
-        if (state.performanceConfig.batteryFriendlyMode) base.coerceAtMost(112) else base.coerceIn(72, 192)
+        val density = context.resources.displayMetrics.density
+        val base = (state.iconConfig.iconSizeDp * density).toInt()
+        if (state.performanceConfig.batteryFriendlyMode) base.coerceIn(48, 112) else base.coerceIn(64, 168)
     }
 
     val iconProvider: (String, String?) -> Bitmap? = remember(iconPx, state.performanceConfig.iconCacheMaxEntries) {
-        { pkg, cls -> viewModel.repository.getAppIconBitmap(pkg, cls, iconPx) }
+        { pkg, cls -> viewModel.repository.getAppIconBitmap(pkg, cls, iconPx)?.takeIf { !it.isRecycled } }
     }
 
     LaunchedEffect(Unit) {

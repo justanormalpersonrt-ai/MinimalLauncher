@@ -46,7 +46,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -96,11 +95,13 @@ fun LauncherHomeScreen(
     onToggleEditMode: (Boolean) -> Unit
 ) {
     val pageCount = state.pageCount.coerceAtLeast(1)
-    val pagerState = rememberPagerState(initialPage = currentPage.coerceIn(0, pageCount - 1)) { pageCount }
+    val safeInitialPage = currentPage.coerceIn(0, pageCount - 1)
+    val pagerState = rememberPagerState(initialPage = safeInitialPage) { pageCount }
 
-    LaunchedEffect(currentPage) {
-        if (pagerState.currentPage != currentPage && currentPage in 0 until pageCount) {
-            pagerState.animateScrollToPage(currentPage)
+    LaunchedEffect(currentPage, pageCount) {
+        val target = currentPage.coerceIn(0, pageCount - 1)
+        if (pagerState.currentPage != target) {
+            pagerState.animateScrollToPage(target)
         }
     }
 
@@ -152,11 +153,10 @@ fun LauncherHomeScreen(
             }
     ) {
         val density = LocalDensity.current
-        val maxWPx = with(density) { maxWidth.toPx() }
-        val maxHPx = with(density) { maxHeight.toPx() }
+        val maxWPx = with(density) { maxWidth.toPx() }.coerceAtLeast(100f)
+        val maxHPx = with(density) { maxHeight.toPx() }.coerceAtLeast(100f)
 
-        // Optional custom or parallax wallpaper layer
-        if (wallpaperBitmap != null) {
+        if (wallpaperBitmap != null && !wallpaperBitmap.isRecycled) {
             val parallaxShiftPx = if (state.wallpaperBlurConfig.parallaxEnabled) {
                 -((pagerState.currentPage + pagerState.currentPageOffsetFraction) / pageCount.coerceAtLeast(1)) * (maxWPx * 0.10f)
             } else {
@@ -183,7 +183,6 @@ fun LauncherHomeScreen(
                     bottom = state.gridConfig.screenMarginBottomDp.dp
                 )
         ) {
-            // Top bar with page dots & quick settings button
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -229,7 +228,6 @@ fun LauncherHomeScreen(
                 }
             }
 
-            // Main Home Screen Pager (All apps directly on home screen; no app drawer)
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier
@@ -248,8 +246,10 @@ fun LauncherHomeScreen(
                             var dragY by remember(placement.id) { mutableFloatStateOf(0f) }
                             var bounds by remember { mutableStateOf(Rect.Zero) }
 
-                            val baseX = (placement.freeXRatio ?: (placement.cellX / gridCfg.columns.toFloat())) * maxWPx
-                            val baseY = (placement.freeYRatio ?: (placement.cellY / gridCfg.rows.toFloat())) * (maxHPx * 0.65f)
+                            val baseX = (placement.freeXRatio ?: (placement.cellX / gridCfg.columns.coerceAtLeast(1).toFloat())) * maxWPx
+                            val baseY = (placement.freeYRatio ?: (placement.cellY / gridCfg.rows.coerceAtLeast(1).toFloat())) * (maxHPx * 0.65f)
+                            val maxX = (maxWPx - 120f).coerceAtLeast(0f).toInt()
+                            val maxY = (maxHPx * 0.68f).coerceAtLeast(0f).toInt()
 
                             AppTile(
                                 state = state,
@@ -260,8 +260,8 @@ fun LauncherHomeScreen(
                                 modifier = Modifier
                                     .offset {
                                         IntOffset(
-                                            (baseX + dragX).roundToInt().coerceIn(0, (maxWPx - 120f).toInt()),
-                                            (baseY + dragY).roundToInt().coerceIn(0, (maxHPx * 0.68f).toInt())
+                                            (baseX + dragX).roundToInt().coerceIn(0, maxX),
+                                            (baseY + dragY).roundToInt().coerceIn(0, maxY)
                                         )
                                     }
                                     .onGloballyPositioned { bounds = it.boundsInWindow() }
@@ -327,12 +327,12 @@ fun LauncherHomeScreen(
                                                     dragDy += amt.y
                                                 },
                                                 onDragEnd = {
-                                                    val cellW = (maxWPx / gridCfg.columns).coerceAtLeast(1f)
-                                                    val cellH = ((maxHPx * 0.65f) / gridCfg.rows).coerceAtLeast(1f)
+                                                    val cellW = (maxWPx / gridCfg.columns.coerceAtLeast(1)).coerceAtLeast(1f)
+                                                    val cellH = ((maxHPx * 0.65f) / gridCfg.rows.coerceAtLeast(1)).coerceAtLeast(1f)
                                                     val nextCol = (placement.cellX + (dragDx / cellW).roundToInt())
-                                                        .coerceIn(0, gridCfg.columns - 1)
+                                                        .coerceIn(0, (gridCfg.columns - 1).coerceAtLeast(0))
                                                     val nextRow = (placement.cellY + (dragDy / cellH).roundToInt())
-                                                        .coerceIn(0, gridCfg.rows - 1)
+                                                        .coerceIn(0, (gridCfg.rows - 1).coerceAtLeast(0))
                                                     onMovePlacement(placement.id, pageIdx, nextCol, nextRow, null, null, false)
                                                     dragDx = 0f
                                                     dragDy = 0f
@@ -348,9 +348,8 @@ fun LauncherHomeScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Dock
             if (state.dockConfig.visible) {
-                val dockApps = state.placements.filter { it.isDockItem }.take(state.dockConfig.columnsPerPage)
+                val dockApps = state.placements.filter { it.isDockItem }.take(state.dockConfig.columnsPerPage.coerceAtLeast(1))
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -384,7 +383,6 @@ fun LauncherHomeScreen(
             }
         }
 
-        // Open Folder Sheet
         val activeFolder = state.folders.find { it.id == openFolderId }
         if (activeFolder != null) {
             FolderOverlaySheet(
@@ -401,7 +399,6 @@ fun LauncherHomeScreen(
             )
         }
 
-        // Independent Animation Engine Overlay
         TransitionOverlay(
             transition = activeTransition,
             iconBitmapProvider = { pkg -> pkg?.let { iconBitmapProvider(it, null) } }
@@ -433,7 +430,7 @@ private fun AppTile(
             )
             .padding(4.dp)
     ) {
-        if (bitmap != null) {
+        if (bitmap != null && !bitmap.isRecycled) {
             Image(
                 bitmap = bitmap.asImageBitmap(),
                 contentDescription = customLabel,
@@ -481,7 +478,7 @@ private fun FolderTile(
         ) {
             val firstPkg = folder.appPackages.firstOrNull()
             val bmp = firstPkg?.let { iconBitmapProvider(it, null) }
-            if (bmp != null) {
+            if (bmp != null && !bmp.isRecycled) {
                 Image(
                     bitmap = bmp.asImageBitmap(),
                     contentDescription = folder.title,
